@@ -5,15 +5,16 @@
 #   install.sh bifrost nanobot  only these
 set -eu
 DIR=$(cd "$(dirname "$0")" && pwd)
-want=${*:-pkgs bifrost caddy goatcounter nanobot peerpocket}
+want=${*:-pkgs bifrost caddy goatcounter kero nanobot peerpocket}
 has() { case " $want " in *" $1 "*) return 0;; esac; return 1; }
 
 if has pkgs; then
-  pkg install -y cloudflared openssh nodejs golang clang git
+  pkg install -y cloudflared openssh nodejs golang clang git glibc-runner
 fi
 if has bifrost; then "$DIR/bifrost/build.sh"; fi
 if has caddy; then "$DIR/caddy/build.sh"; fi
 if has goatcounter; then "$DIR/goatcounter/install.sh"; fi
+if has kero; then "$DIR/kero/build.sh"; mkdir -p ~/.local/bin; ln -sfn "${PREFIX:-/data/data/com.termux/files/usr}/opt/kero/bin/kero" ~/.local/bin/kero; fi
 if has nanobot; then
   if [ -e "${PREFIX:-/data/data/com.termux/files/usr}/opt/nanobot/venv" ]; then echo "nanobot venv exists, skipping"
   else "$DIR/nanobot/install.sh"; fi

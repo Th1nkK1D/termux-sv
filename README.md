@@ -32,6 +32,7 @@ top-level files are never started as services. Use `sv status */` (not `*`) to l
 | [caddy](.bootstrap/caddy/README.md) | `$PREFIX/opt/caddy/caddy` | Tailscale IP :443 | `.bootstrap/caddy/build.sh` | `~/.config/caddy/cloudflare_token` (certs re-issue by themselves) |
 | cloudflared | `cloudflared` (pkg) | | `pkg install cloudflared` | `~/.cloudflared/token` |
 | goatcounter | `$PREFIX/opt/goatcounter/goatcounter` | 127.0.0.1:8088 | `.bootstrap/goatcounter/install.sh` | `~/.local/share/goatcounter/db.sqlite3` |
+| [kerod](.bootstrap/kero/README.md) | `$PREFIX/opt/kero/kero` | none (SSH bridge) | `.bootstrap/kero/build.sh` (from `~/repositories/kero`) | `~/.config/kero/` (sessions; optional) |
 | [nanobot](.bootstrap/nanobot/README.md) | `$PREFIX/opt/nanobot/venv` | 127.0.0.1:8765, :18790 | `.bootstrap/nanobot/install.sh` | `~/.nanobot/` (config with API key, workspace) |
 | [peerpocket](.bootstrap/peerpocket/README.md) | `$PREFIX/opt/peerpocket/server.js` | 3000 | rsync the bundle from the build machine | `~/.local/share/peerpocket/usage.db` |
 | sshd | `sshd` (pkg) | 8022 | `pkg install openssh` | `~/.ssh/`, `$PREFIX/etc/ssh/ssh_host_*` |
@@ -44,6 +45,7 @@ top-level files are never started as services. Use `sv status */` (not `*`) to l
 - **Public internet:** goatcounter and peerpocket, through the cloudflared tunnel.
 - **Tailnet only:** bifrost, nanobot WebUI and Emby at `https://<name>.ts.<domain>`, through Caddy ([details](.bootstrap/caddy/README.md)). bifrost and nanobot listen on localhost only.
 - **All networks:** sshd 8022 (key login only; kept open as the way back in if Tailscale breaks).
+- **Over SSH:** kerod, for Kero on other machines (`kero __bridge` through sshd).
 
 ## New device
 
@@ -55,7 +57,7 @@ git checkout -f -t origin/main         # $SVDIR is not empty, so clone would ref
 .bootstrap/install.sh                  # packages + builds; see its header
 # restore secrets and data (table above). Tailscale: log the phone in with the Android app; if its
 # Tailscale address changed, set the old one back in the admin console or update the *.ts DNS record.
-sv restart bifrost caddy goatcounter nanobot peerpocket cloudflared
+sv restart bifrost caddy goatcounter kerod nanobot peerpocket cloudflared
 sv status */
 ```
 

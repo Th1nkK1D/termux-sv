@@ -1,0 +1,23 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# kerod for Kero clients on other machines, which connect over SSH (kero __bridge, found via
+# ~/.local/bin/kero). kerod runs on Termux's glibc, so it must not carry termux-exec's LD_PRELOAD.
+# Sessions start the login shell (Termux's ~/.termux/shell, which kero can't find by itself)
+# through a wrapper of the same name that loads termux-exec first, so #!/usr/bin/env works there.
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+unset LD_PRELOAD
+cd "$HOME" || exit 1
+
+real=$(readlink -f "$HOME/.termux/shell" 2>/dev/null)
+real=${real:-$PREFIX/bin/bash}
+name=${real##*/}
+wrap="$PREFIX/opt/kero/shell/$name"
+mkdir -p "${wrap%/*}"
+cat > "$wrap" <<WRAP
+#!$PREFIX/bin/bash
+export LD_PRELOAD=$PREFIX/lib/libtermux-exec-ld-preload.so
+exec -a -$name $real "\$@"
+WRAP
+chmod 700 "$wrap"
+export SHELL="$wrap"
+
+exec "$PREFIX/opt/kero/kero" daemon serve 2>&1

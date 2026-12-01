@@ -20,4 +20,4 @@ if has nanobot; then
 fi
 if has peerpocket; then echo "peerpocket: copy the bundle by hand, see $DIR/peerpocket/README.md"; fi
 mkdir -p ~/.config ~/.local/share
-echo "Done. Restore secrets and data (see $DIR/README.md), then restart the services."
+echo "Done. Restore secrets and data (see $DIR/../README.md), then restart the services."

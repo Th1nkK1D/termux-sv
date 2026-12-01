@@ -1,15 +1,19 @@
-# Termux services
+# termux-sv
 
-runit service definitions for termux-services (`$SVDIR` = `$PREFIX/var/service`), kept in git so
-they can be restored on a new device. Only definitions and build scripts are tracked; programs,
-data and secrets are not.
+My personal Termux server services.
+
+An Android phone running [Termux](https://termux.dev) as a small always-on server. Services are
+supervised by runit through [termux-services](https://wiki.termux.com/wiki/Termux-services); this repo
+is the service directory itself (`$SVDIR` = `$PREFIX/var/service`), so a clone there is the live
+setup. Only service definitions, build scripts and docs are tracked; programs, data and secrets
+are not, and [`.bootstrap/`](.bootstrap) rebuilds the programs on a new device.
 
 ## Layout
 
 | Where | What | In git |
 |---|---|---|
 | `$SVDIR/<svc>/run`, `log/run`, `down` | Service definitions | yes |
-| `$SVDIR/.bootstrap/` | This README, `install.sh`, per-service build/update scripts | yes |
+| `$SVDIR/.bootstrap/` | `install.sh`, per-service build/update scripts and docs | yes |
 | `$PREFIX/opt/<svc>/` | Installed programs (rebuildable) | no |
 | `~/repositories/<svc>/` | Source clones used by builds | no (own repos) |
 | `~/.config/<svc>/` | Secrets and config | no, back up separately |
@@ -17,18 +21,19 @@ data and secrets are not.
 | `$LOGDIR/sv/<svc>/current` | Logs (svlogd) | no |
 
 Rule of thumb: everything under `$PREFIX` can be rebuilt; what is under `$HOME` must be backed up.
-runsvdir ignores dot-folders, so `.bootstrap/` and `.git/` are never started as services.
+runsvdir only starts folders whose names don't begin with a dot, so `.bootstrap/`, `.git/` and the
+top-level files are never started as services. Use `sv status */` (not `*`) to list only services.
 
 ## Services
 
 | Service | Program | Port | Build / install | Secrets and data to restore |
 |---|---|---|---|---|
-| bifrost | `$PREFIX/opt/bifrost/bifrost-http` | 127.0.0.1:8080 | `bifrost/build.sh` (from `~/repositories/bifrost`) | `~/.config/bifrost/setup_token`, `~/.local/share/bifrost/` |
-| caddy | `$PREFIX/opt/caddy/caddy` | Tailscale IP :443 | `caddy/build.sh` | `~/.config/caddy/cloudflare_token` (certs re-issue by themselves) |
+| [bifrost](.bootstrap/bifrost/README.md) | `$PREFIX/opt/bifrost/bifrost-http` | 127.0.0.1:8080 | `.bootstrap/bifrost/build.sh` (from `~/repositories/bifrost`) | `~/.config/bifrost/setup_token`, `~/.local/share/bifrost/` |
+| [caddy](.bootstrap/caddy/README.md) | `$PREFIX/opt/caddy/caddy` | Tailscale IP :443 | `.bootstrap/caddy/build.sh` | `~/.config/caddy/cloudflare_token` (certs re-issue by themselves) |
 | cloudflared | `cloudflared` (pkg) | | `pkg install cloudflared` | `~/.cloudflared/token` |
-| goatcounter | `$PREFIX/opt/goatcounter/goatcounter` | 127.0.0.1:8088 | `goatcounter/install.sh` | `~/.local/share/goatcounter/db.sqlite3` |
-| nanobot | `$PREFIX/opt/nanobot/venv` | 127.0.0.1:8765, :18790 | `nanobot/install.sh` | `~/.nanobot/` (config with API key, workspace) |
-| peerpocket | `$PREFIX/opt/peerpocket/server.js` | 3000 | copy bundle, see `peerpocket/README.md` | `~/.local/share/peerpocket/usage.db` |
+| goatcounter | `$PREFIX/opt/goatcounter/goatcounter` | 127.0.0.1:8088 | `.bootstrap/goatcounter/install.sh` | `~/.local/share/goatcounter/db.sqlite3` |
+| [nanobot](.bootstrap/nanobot/README.md) | `$PREFIX/opt/nanobot/venv` | 127.0.0.1:8765, :18790 | `.bootstrap/nanobot/install.sh` | `~/.nanobot/` (config with API key, workspace) |
+| [peerpocket](.bootstrap/peerpocket/README.md) | `$PREFIX/opt/peerpocket/server.js` | 3000 | rsync the bundle from the build machine | `~/.local/share/peerpocket/usage.db` |
 | sshd | `sshd` (pkg) | 8022 | `pkg install openssh` | `~/.ssh/`, `$PREFIX/etc/ssh/ssh_host_*` |
 | ssh-agent | `ssh-agent` (pkg), down by default | | `pkg install openssh` | |
 
@@ -37,7 +42,7 @@ runsvdir ignores dot-folders, so `.bootstrap/` and `.git/` are never started as 
 ## Network access
 
 - **Public internet:** goatcounter and peerpocket, through the cloudflared tunnel.
-- **Tailnet only:** bifrost, nanobot WebUI and Emby at `https://<name>.ts.<domain>`, through Caddy (`caddy/README.md`). bifrost and nanobot listen on localhost only.
+- **Tailnet only:** bifrost, nanobot WebUI and Emby at `https://<name>.ts.<domain>`, through Caddy ([details](.bootstrap/caddy/README.md)). bifrost and nanobot listen on localhost only.
 - **All networks:** sshd 8022 (key login only; kept open as the way back in if Tailscale breaks).
 
 ## New device
@@ -51,7 +56,7 @@ git checkout -f -t origin/main         # $SVDIR is not empty, so clone would ref
 # restore secrets and data (table above). Tailscale: log the phone in with the Android app; if its
 # Tailscale address changed, set the old one back in the admin console or update the *.ts DNS record.
 sv restart bifrost caddy goatcounter nanobot peerpocket cloudflared
-sv status *
+sv status */
 ```
 
 For Termux:Boot, `~/.termux/boot/startup` needs: `termux-wake-lock`, exports of `PREFIX`,
@@ -68,3 +73,7 @@ ln -s $PREFIX/share/termux-services/svlogger $SVDIR/foo/log/run
 
 `run` must stay in the foreground. Start `run` scripts with
 `PREFIX=${PREFIX:-/data/data/com.termux/files/usr}` when they use `$PREFIX`.
+
+## License
+
+[MIT](LICENSE) © Withee Poositasai

@@ -74,6 +74,12 @@ git -C $SVDIR status    # an unexpected "?? <svc>/down" means the service was st
 sv-enable <svc>         # removes down and starts it
 ```
 
+## Updating everything
+
+The `update-services` skill (`.claude/skills/update-services/`) has an agent upgrade the packages
+and every service, then verify they all run. It is generic: how to update and check each service is
+in its `.bootstrap/<svc>/README.md`, so a new service only needs its own README.
+
 ## Adding a service
 
 ```sh

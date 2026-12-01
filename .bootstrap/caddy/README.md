@@ -31,6 +31,28 @@ localhost only. Not reachable from Wi-Fi or mobile networks.
 Add a `@name host name.ts.<domain>` / `handle` block to `$SVDIR/caddy/Caddyfile` and
 `sv restart caddy`. The wildcard DNS record and certificate already cover it.
 
+## Update
+
+```sh
+$SVDIR/.bootstrap/caddy/build.sh            # rebuild the pinned version (CADDY_VERSION in the script)
+$SVDIR/.bootstrap/caddy/build.sh v2.12.0    # another release (bump the pinned default when it works)
+sv restart caddy
+```
+
+Check the releases at https://github.com/caddyserver/caddy/releases for a newer tag. The binary is
+replaced atomically; the restart picks it up. Roll back by building the previous tag.
+
+## Check
+
+```sh
+sv status caddy
+tail -n 30 $LOGDIR/sv/caddy/current     # no "no Tailscale address yet" or ACME errors
+ip=$(ifconfig | grep -oE 'inet 100\.[0-9.]+' | head -1 | cut -d' ' -f2)
+curl -s --resolve bifrost.ts.<domain>:443:$ip https://bifrost.ts.<domain>/health   # 200 via the proxy
+```
+
+Needs the Tailscale app connected; if the log says there is no address, that is the cause, not the update.
+
 ## Build
 
 `build.sh` installs `xcaddy` and builds Caddy with `github.com/caddy-dns/cloudflare` into

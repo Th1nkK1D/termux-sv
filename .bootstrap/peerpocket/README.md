@@ -11,7 +11,11 @@ and exposed through the cloudflared tunnel.
 
 Needs `pkg install nodejs` (Node with `node:sqlite`).
 
-## Deploy / update
+## Update
+
+This cannot be done from the phone: the bundle is built on another machine. An agent running on
+the phone should skip it and report it, only checking (below) that the running copy is healthy.
+Steps, from the build machine:
 
 Built from the [peerpocket repo](https://github.com/Th1nkK1D/peerpocket) on another machine and
 copied here with rsync (my own step; the repo has no deploy script):
@@ -29,4 +33,12 @@ Read the usage stats:
 
 ```sh
 node $PREFIX/opt/peerpocket/stats.js ~/.local/share/peerpocket/usage.db
+```
+
+## Check
+
+```sh
+sv status peerpocket
+curl -s http://127.0.0.1:3000/health        # 200
+tail -n 30 $LOGDIR/sv/peerpocket/current
 ```

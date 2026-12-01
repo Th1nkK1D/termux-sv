@@ -42,7 +42,7 @@ BIFROST_SETUP_TOKEN="$(cat ~/.config/bifrost/setup_token)" \
   and kill it. `pgrep -x` and `pkill -f` are unreliable here: `-x` misses the process, and `-f` can match your own shell.
 - Add providers and keys in the UI.
 
-## Build / update
+## Update
 
 ```sh
 $SVDIR/.bootstrap/bifrost/build.sh          # rebuild from the current checkout
@@ -54,6 +54,14 @@ Takes about 20 s with a warm Go cache. The binary is replaced atomically, so it 
 while Bifrost is running, but run `sv restart bifrost` to use the new build.
 
 Requires `pkg install golang clang nodejs`. Upstream needs Go 1.27+.
+
+## Check
+
+```sh
+sv status bifrost                       # up, uptime not resetting
+curl -s http://127.0.0.1:8080/health    # 200; allow about 30 s after a restart
+tail -n 30 $LOGDIR/sv/bifrost/current
+```
 
 ## Why the build isn't plain `make build`
 

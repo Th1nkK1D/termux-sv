@@ -30,13 +30,13 @@ top-level files are never started as services. Use `sv status */` (not `*`) to l
 |---|---|---|---|---|
 | [bifrost](.bootstrap/bifrost/README.md) | `$PREFIX/opt/bifrost/bifrost-http` | 127.0.0.1:8080 | `.bootstrap/bifrost/build.sh` (from `~/repositories/bifrost`) | `~/.config/bifrost/setup_token`, `~/.local/share/bifrost/` |
 | [caddy](.bootstrap/caddy/README.md) | `$PREFIX/opt/caddy/caddy` | Tailscale IP :443 | `.bootstrap/caddy/build.sh` | `~/.config/caddy/cloudflare_token` (certs re-issue by themselves) |
-| cloudflared | `cloudflared` (pkg) | | `pkg install cloudflared` | `~/.cloudflared/token` |
-| goatcounter | `$PREFIX/opt/goatcounter/goatcounter` | 127.0.0.1:8088 | `.bootstrap/goatcounter/install.sh` | `~/.local/share/goatcounter/db.sqlite3` |
+| [cloudflared](.bootstrap/packages/README.md) | `cloudflared` (pkg) | | `pkg install cloudflared` | `~/.cloudflared/token` |
+| [goatcounter](.bootstrap/goatcounter/README.md) | `$PREFIX/opt/goatcounter/goatcounter` | 127.0.0.1:8088 | `.bootstrap/goatcounter/install.sh` | `~/.local/share/goatcounter/db.sqlite3` |
 | [kerod](.bootstrap/kero/README.md) | `$PREFIX/opt/kero/kero` | none (SSH bridge) | `.bootstrap/kero/build.sh` (from `~/repositories/kero`) | `~/.config/kero/` (sessions; optional) |
 | [nanobot](.bootstrap/nanobot/README.md) | `$PREFIX/opt/nanobot/venv` | 127.0.0.1:8765, :18790 | `.bootstrap/nanobot/install.sh` | `~/.nanobot/` (config with API key, workspace) |
 | [peerpocket](.bootstrap/peerpocket/README.md) | `$PREFIX/opt/peerpocket/server.js` | 3000 | rsync the bundle from the build machine | `~/.local/share/peerpocket/usage.db` |
-| sshd | `sshd` (pkg) | 8022 | `pkg install openssh` | `~/.ssh/`, `$PREFIX/etc/ssh/ssh_host_*` |
-| ssh-agent | `ssh-agent` (pkg), down by default | | `pkg install openssh` | |
+| [sshd](.bootstrap/packages/README.md) | `sshd` (pkg) | 8022 | `pkg install openssh` | `~/.ssh/`, `$PREFIX/etc/ssh/ssh_host_*` |
+| [ssh-agent](.bootstrap/packages/README.md) | `ssh-agent` (pkg), down by default | | `pkg install openssh` | |
 
 `~/.cloudflared` and `~/.nanobot` are the programs' own default locations, so they stay there.
 
@@ -91,6 +91,12 @@ ln -s $PREFIX/share/termux-services/svlogger $SVDIR/foo/log/run
 
 `run` must stay in the foreground. Start `run` scripts with
 `PREFIX=${PREFIX:-/data/data/com.termux/files/usr}` when they use `$PREFIX`.
+
+Also add `.bootstrap/foo/README.md` (and the build or install script, wired into `install.sh`) and
+a row in the Services table. The README must have `## Update` (how to upgrade, pin and roll back,
+or that it can't be done from the phone) and `## Check` (commands that prove it is healthy), because
+the `update-services` skill relies on them. A service that only runs a Termux package goes into
+`.bootstrap/packages/README.md` instead.
 
 ## Acknowledgements
 

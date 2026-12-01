@@ -53,7 +53,7 @@ Do not run `nanobot webui` or `nanobot gateway` by hand while the service is run
 The WebUI listens on localhost only, so it is not reachable from Wi-Fi or mobile networks; tailnet devices reach it over HTTPS through Caddy. HTTPS also makes browser notifications work. Do not set the host back to `0.0.0.0`: the WebUI can run shell commands and read files on the phone.
 
 
-## Updating
+## Update
 
 ```
 $SVDIR/.bootstrap/nanobot/update.sh            # latest release
@@ -73,6 +73,17 @@ It will:
 nanobot is pre-1.0, so read the release notes and the "Version Migration Notes" in `docs/updating.md` upstream before a big jump.
 
 To restore a backup: `sv down nanobot`, then `tar xzf ~/.local/share/nanobot/backups/<file> -C ~`, then `sv up nanobot`.
+
+## Check
+
+```sh
+sv status nanobot
+curl -s http://127.0.0.1:18790/health                 # ready (update.sh waits for this)
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8765/   # 200, WebUI
+$PREFIX/opt/nanobot/venv/bin/nanobot status
+grep -c WARNING ~/.local/share/nanobot/update.log     # then read the last run: a patch WARNING means a patch is inactive
+tail -n 30 $PREFIX/var/log/sv/nanobot/current
+```
 
 ## Termux patches and quirks
 

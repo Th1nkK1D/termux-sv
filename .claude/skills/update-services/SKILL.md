@@ -27,8 +27,8 @@ cd $SVDIR && sv status */ && git status --short
 - Map each to its docs: `.bootstrap/<name>/README.md`. The folder name can differ from the program
   name (`kerod` is documented in `.bootstrap/kero/`); `run` shows the installed program, and
   `grep -l <program> .bootstrap/*/README.md` finds the doc.
-- A service without a `.bootstrap/` entry is a package (`cloudflared`, `sshd`, ...): it is updated by
-  `pkg`, not rebuilt.
+- Services that run a Termux package (`cloudflared`, `sshd`, `ssh-agent`) share
+  `.bootstrap/packages/README.md`; they are updated by `pkg`, not rebuilt.
 - Read the README's update and check sections for every service before touching anything.
 
 ## 2. Baseline

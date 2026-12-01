@@ -1,0 +1,4 @@
+#!/data/data/com.termux/files/usr/bin/sh
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+export STATS_DB="$HOME/.local/share/peerpocket/usage.db"
+exec node "$PREFIX/opt/peerpocket/server.js" 2>&1

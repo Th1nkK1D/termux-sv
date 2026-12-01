@@ -1,0 +1,10 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Behind the cloudflared tunnel, so plain HTTP on loopback only.
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+DATA="$HOME/.local/share/goatcounter"
+cd "$DATA" || exit 1
+exec "$PREFIX/opt/goatcounter/goatcounter" serve \
+  -listen 127.0.0.1:8088 \
+  -tls http \
+  -automigrate \
+  -db "sqlite+$DATA/db.sqlite3" 2>&1

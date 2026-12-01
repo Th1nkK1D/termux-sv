@@ -1,0 +1,34 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Caddy on the Tailscale address only. Waits for the Tailscale VPN (Android app) at boot, and
+# exits when the address changes so runit restarts it on the new one.
+# If the address changes, update the *.ts.th1nkk1d.xyz DNS record too.
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"   # certs: ~/.local/share/caddy
+cd "$(dirname "$0")" || exit 1
+
+ts_ip() { ifconfig 2>/dev/null | grep -oE 'inet 100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+' | head -1 | cut -d' ' -f2; }
+
+TS_IP=$(ts_ip)
+if [ -z "$TS_IP" ]; then
+  echo "no Tailscale address yet; retrying in 10s"
+  sleep 10
+  exit 1
+fi
+export TS_IP
+CF_API_TOKEN=$(cat "$HOME/.config/caddy/cloudflare_token") || exit 1
+export CF_API_TOKEN
+
+"$PREFIX/opt/caddy/caddy" run --config ./Caddyfile --adapter caddyfile 2>&1 &
+pid=$!
+trap 'kill -TERM "$pid" 2>/dev/null; wait "$pid"; exit $?' TERM INT
+
+while kill -0 "$pid" 2>/dev/null; do
+  sleep 60 &
+  wait $!
+  now=$(ts_ip)
+  if [ -n "$now" ] && [ "$now" != "$TS_IP" ]; then
+    echo "Tailscale address changed: $TS_IP -> $now; restarting (update the DNS record)"
+    kill -TERM "$pid"; wait "$pid"; exit 1
+  fi
+done
+wait "$pid"

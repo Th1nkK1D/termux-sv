@@ -1,0 +1,11 @@
+# Track only service definitions and .bootstrap/; runit state (supervise/) and stray files stay out.
+/*/*
+!/*/run
+!/*/finish
+!/*/down
+!/*/conf
+!/caddy/Caddyfile
+!/*/log/
+/*/log/*
+!/*/log/run
+!/.bootstrap/**

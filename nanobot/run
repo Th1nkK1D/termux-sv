@@ -1,0 +1,6 @@
+#!/data/data/com.termux/files/usr/bin/sh
+export PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+export PATH="$PREFIX/bin:$PATH"
+export TMPDIR="$PREFIX/tmp"
+export SVDIR="$PREFIX/var/service"
+exec "$PREFIX/opt/nanobot/venv/bin/nanobot" gateway --foreground 2>&1

@@ -1,0 +1,33 @@
+# HTTPS for services, reachable only over Tailscale: Caddy binds to the phone's Tailscale address
+# ($TS_IP, found by ./run). DNS: *.ts.th1nkk1d.xyz -> that address, DNS-only (grey cloud).
+# One wildcard certificate via the Cloudflare DNS challenge, so the phone never needs to be
+# reachable from the internet. Caddy adds X-Forwarded-For for the backends.
+{
+	admin off
+	default_bind {$TS_IP}
+}
+
+*.ts.th1nkk1d.xyz {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+
+	@bifrost host bifrost.ts.th1nkk1d.xyz
+	handle @bifrost {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	@nanobot host nanobot.ts.th1nkk1d.xyz
+	handle @nanobot {
+		reverse_proxy 127.0.0.1:8765
+	}
+
+	@emby host emby.ts.th1nkk1d.xyz
+	handle @emby {
+		reverse_proxy 127.0.0.1:8096
+	}
+
+	handle {
+		respond "Unknown host" 404
+	}
+}

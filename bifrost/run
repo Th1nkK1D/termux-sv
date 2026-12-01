@@ -1,0 +1,24 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Bifrost's graceful shutdown can hang (open realtime/websocket sessions). runit only sends
+# TERM, so forward it and SIGKILL the child if it hasn't exited within STOP_TIMEOUT seconds.
+STOP_TIMEOUT=10
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+DATA="$HOME/.local/share/bifrost"
+cd "$DATA" || exit 1
+export BIFROST_SETUP_TOKEN="$(cat "$HOME/.config/bifrost/setup_token")"
+
+term() {
+  kill -TERM "$pid" 2>/dev/null
+  ( sleep "$STOP_TIMEOUT"; kill -KILL "$pid" 2>/dev/null ) &
+  killer=$!
+  wait "$pid"
+  rc=$?
+  kill "$killer" 2>/dev/null
+  exit "$rc"
+}
+trap term TERM INT
+
+"$PREFIX/opt/bifrost/bifrost-http" -app-dir "$DATA" -port 8080 -host 127.0.0.1 2>&1 &
+pid=$!
+wait "$pid"
+exit $?

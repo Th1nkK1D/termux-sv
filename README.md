@@ -62,6 +62,16 @@ sv status */
 For Termux:Boot, `~/.termux/boot/startup` needs: `termux-wake-lock`, exports of `PREFIX`,
 `SVDIR`, `LOGDIR`, then `service-daemon start`.
 
+## After `pkg upgrade`
+
+Packages that ship a service folder (`cloudflared`, `openssh` for sshd and ssh-agent) put their
+default `down` file back when they are upgraded, which stops the service. Check after upgrading:
+
+```sh
+git -C $SVDIR status    # an unexpected "?? <svc>/down" means the service was stopped
+sv-enable <svc>         # removes down and starts it
+```
+
 ## Adding a service
 
 ```sh

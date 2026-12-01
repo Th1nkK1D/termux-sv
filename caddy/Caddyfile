@@ -22,6 +22,7 @@
 		reverse_proxy 127.0.0.1:8765
 	}
 
+	# Emby runs as an Android app, not a Termux service
 	@emby host emby.ts.th1nkk1d.xyz
 	handle @emby {
 		reverse_proxy 127.0.0.1:8096

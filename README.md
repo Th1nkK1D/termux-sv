@@ -1,6 +1,6 @@
 # termux-sv
 
-My personal Termux server services.
+Termux services for my personal Android home lab.
 
 An Android phone running [Termux](https://termux.dev) as a small always-on server. Services are
 supervised by runit through [termux-services](https://wiki.termux.com/wiki/Termux-services); this repo
@@ -43,7 +43,7 @@ top-level files are never started as services. Use `sv status */` (not `*`) to l
 ## Network access
 
 - **Public internet:** goatcounter and peerpocket, through the cloudflared tunnel.
-- **Tailnet only:** bifrost, nanobot WebUI and Emby at `https://<name>.ts.<domain>`, through Caddy ([details](.bootstrap/caddy/README.md)). bifrost and nanobot listen on localhost only.
+- **Tailnet only:** bifrost, nanobot WebUI and Emby (an Android app, not a Termux service) at `https://<name>.ts.<domain>`, through Caddy ([details](.bootstrap/caddy/README.md)). bifrost and nanobot listen on localhost only.
 - **All networks:** sshd 8022 (key login only; kept open as the way back in if Tailscale breaks).
 - **Over SSH:** kerod, for Kero on other machines (`kero __bridge` through sshd).
 
@@ -85,6 +85,15 @@ ln -s $PREFIX/share/termux-services/svlogger $SVDIR/foo/log/run
 
 `run` must stay in the foreground. Start `run` scripts with
 `PREFIX=${PREFIX:-/data/data/com.termux/files/usr}` when they use `$PREFIX`.
+
+## Acknowledgements
+
+This setup was built by running Claude Code directly on the phone, following
+[claude-code-android](https://github.com/ferrumclaudepilgrim/claude-code-android), which covers
+running Claude Code natively on Android through Termux (or AVF).
+
+[auto-adb](https://github.com/Th1nkK1D/auto-adb), my own Android app that keeps ADB reachable over
+the network without a cable, is also part of this setup.
 
 ## License
 

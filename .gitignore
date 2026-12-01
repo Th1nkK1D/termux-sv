@@ -1,12 +1,15 @@
-# Track only service definitions and .bootstrap/; runit state (supervise/) and stray files stay out.
+# Track only service definitions, scripts and docs; runit state (supervise/) and stray files stay out.
 /*/*
 !/*/run
 !/*/finish
 !/*/down
 !/*/conf
+!/*/README.md
+!/*/*.sh
 !/caddy/Caddyfile
+!/nanobot/requirements.lock
+!/nanobot/patches/
 !/*/log/
 /*/log/*
 !/*/log/run
-!/.bootstrap/**
 !/.claude/**

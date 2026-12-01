@@ -39,7 +39,7 @@ connecting, and the Android Tailscale app's API isn't reachable from Termux.
 ## Update
 
 ```sh
-$SVDIR/.bootstrap/kero/build.sh v2.1.37    # fetch that tag, build, install
+$SVDIR/kerod/build.sh v2.1.37    # fetch that tag, build, install
 sv restart kerod
 ```
 

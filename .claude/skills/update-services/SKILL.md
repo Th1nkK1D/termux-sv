@@ -6,7 +6,7 @@ description: Update every service and package in this Termux service directory (
 # Update all services and verify
 
 Generic procedure. Service-specific commands, ports, health checks, rollbacks and quirks live in
-each service's `.bootstrap/<name>/README.md`, never here. Read them; do not rely on memory.
+each service's `<svc>/README.md`, never here. Read them; do not rely on memory.
 
 `$SVDIR` is this directory. Rules that always apply:
 
@@ -24,11 +24,9 @@ cd $SVDIR && sv status */ && git status --short
 ```
 
 - Services are the folders containing `run` (dot-folders are never services).
-- Map each to its docs: `.bootstrap/<name>/README.md`. The folder name can differ from the program
-  name (`kerod` is documented in `.bootstrap/kero/`); `run` shows the installed program, and
-  `grep -l <program> .bootstrap/*/README.md` finds the doc.
-- Services that run a Termux package (`cloudflared`, `sshd`, `ssh-agent`) share
-  `.bootstrap/packages/README.md`; they are updated by `pkg`, not rebuilt.
+- Each service's docs and scripts are in its own folder: `<svc>/README.md`, next to `run`.
+- Services that run a Termux package (`cloudflared`, `sshd`, `ssh-agent`) are updated by `pkg`,
+  not rebuilt; their READMEs say so (`ssh-agent` points to `sshd/README.md`).
 - Read the README's update and check sections for every service before touching anything.
 
 ## 2. Baseline
@@ -57,7 +55,7 @@ Keep local config when dpkg asks. Afterwards:
 
 For each service, in the order that makes dependencies work (proxies and tunnels last):
 
-1. Follow its README's update section (an `update.sh`/`build.sh`/`install.sh` under `.bootstrap/`,
+1. Follow its README's update section (an `update.sh`/`build.sh`/`install.sh` in the service folder,
    or the documented manual steps). Use the README's pinning and rollback instructions.
 2. Restart it with `sv restart <svc>`. Services that take a while to open their port are noted in
    their README; wait for that, don't assume failure.
@@ -88,7 +86,7 @@ Fix gaps where they are found:
 - A README with no update or check section, or wrong commands: work out the right ones, confirm
   they work, and write them into that README under `## Update` / `## Check`.
 - A new quirk or failure mode: add it to that service's README.
-- A new service folder with no README: create `.bootstrap/<name>/README.md` (what it is, paths,
+- A new service folder with no README: create `<name>/README.md` (what it is, paths,
   update, check).
 - Only touch this skill if the generic procedure itself is wrong.
 

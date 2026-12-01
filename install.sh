@@ -5,7 +5,7 @@
 #   install.sh bifrost nanobot  only these
 set -eu
 DIR=$(cd "$(dirname "$0")" && pwd)
-want=${*:-pkgs bifrost caddy goatcounter kero nanobot peerpocket}
+want=${*:-pkgs bifrost caddy goatcounter kerod nanobot peerpocket}
 has() { case " $want " in *" $1 "*) return 0;; esac; return 1; }
 
 if has pkgs; then
@@ -14,11 +14,11 @@ fi
 if has bifrost; then "$DIR/bifrost/build.sh"; fi
 if has caddy; then "$DIR/caddy/build.sh"; fi
 if has goatcounter; then "$DIR/goatcounter/install.sh"; fi
-if has kero; then "$DIR/kero/build.sh"; mkdir -p ~/.local/bin; ln -sfn "${PREFIX:-/data/data/com.termux/files/usr}/opt/kero/bin/kero" ~/.local/bin/kero; fi
+if has kerod; then "$DIR/kerod/build.sh"; mkdir -p ~/.local/bin; ln -sfn "${PREFIX:-/data/data/com.termux/files/usr}/opt/kero/bin/kero" ~/.local/bin/kero; fi
 if has nanobot; then
   if [ -e "${PREFIX:-/data/data/com.termux/files/usr}/opt/nanobot/venv" ]; then echo "nanobot venv exists, skipping"
   else "$DIR/nanobot/install.sh"; fi
 fi
 if has peerpocket; then echo "peerpocket: copy the bundle by hand, see $DIR/peerpocket/README.md"; fi
 mkdir -p ~/.config ~/.local/share
-echo "Done. Restore secrets and data (see $DIR/../README.md), then restart the services."
+echo "Done. Restore secrets and data (see $DIR/README.md), then restart the services."

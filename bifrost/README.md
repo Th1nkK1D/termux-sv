@@ -7,7 +7,7 @@
 | Path | What |
 |---|---|
 | `$PREFIX/opt/bifrost/bifrost-http` | The built binary (UI embedded) |
-| `$SVDIR/.bootstrap/bifrost/build.sh` | Builds from the clone and installs the binary |
+| `$SVDIR/bifrost/build.sh` | Builds from the clone and installs the binary |
 | `~/repositories/bifrost/` | Upstream clone (`main` branch). Build intermediates go in its gitignored `tmp/`. |
 | `~/.local/share/bifrost/` | Runtime data: `config.db`, `logs.db` |
 | `~/.config/bifrost/setup_token` | Setup token, read by `run` into `BIFROST_SETUP_TOKEN` |
@@ -45,9 +45,9 @@ BIFROST_SETUP_TOKEN="$(cat ~/.config/bifrost/setup_token)" \
 ## Update
 
 ```sh
-$SVDIR/.bootstrap/bifrost/build.sh          # rebuild from the current checkout
-$SVDIR/.bootstrap/bifrost/build.sh --pull   # git pull --ff-only first (clones if missing)
-DEST=/tmp/x $SVDIR/.bootstrap/bifrost/build.sh   # test build, live binary untouched
+$SVDIR/bifrost/build.sh          # rebuild from the current checkout
+$SVDIR/bifrost/build.sh --pull   # git pull --ff-only first (clones if missing)
+DEST=/tmp/x $SVDIR/bifrost/build.sh   # test build, live binary untouched
 ```
 
 Takes about 20 s with a warm Go cache. The binary is replaced atomically, so it is safe

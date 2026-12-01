@@ -1,7 +1,7 @@
 # caddy: HTTPS over Tailscale
 
 Gives tailnet devices HTTPS names (`<name>.ts.<domain>`; the real domain is in
-[`caddy/Caddyfile`](../../caddy/Caddyfile)) for services on the phone, while those services listen on
+[`Caddyfile`](Caddyfile)) for services on the phone, while those services listen on
 localhost only. Not reachable from Wi-Fi or mobile networks.
 
 | Name | Goes to |
@@ -34,8 +34,8 @@ Add a `@name host name.ts.<domain>` / `handle` block to `$SVDIR/caddy/Caddyfile`
 ## Update
 
 ```sh
-$SVDIR/.bootstrap/caddy/build.sh            # rebuild the pinned version (CADDY_VERSION in the script)
-$SVDIR/.bootstrap/caddy/build.sh v2.12.0    # another release (bump the pinned default when it works)
+$SVDIR/caddy/build.sh            # rebuild the pinned version (CADDY_VERSION in the script)
+$SVDIR/caddy/build.sh v2.12.0    # another release (bump the pinned default when it works)
 sv restart caddy
 ```
 

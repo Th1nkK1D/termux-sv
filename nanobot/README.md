@@ -7,10 +7,10 @@
 | Path | What |
 |---|---|
 | `$PREFIX/opt/nanobot/venv/` | Python venv (`--system-site-packages`) holding nanobot |
-| `.bootstrap/nanobot/install.sh` | Creates the venv from `requirements.lock` and applies the patches |
-| `.bootstrap/nanobot/requirements.lock` | Known-good package versions (`pip freeze --local`) |
-| `.bootstrap/nanobot/update.sh` | Update script (backup, upgrade, patch, restart, rollback) |
-| `.bootstrap/nanobot/patches/` | Local patches to nanobot source, applied by `update.sh` |
+| `nanobot/install.sh` | Creates the venv from `requirements.lock` and applies the patches |
+| `nanobot/requirements.lock` | Known-good package versions (`pip freeze --local`) |
+| `nanobot/update.sh` | Update script (backup, upgrade, patch, restart, rollback) |
+| `nanobot/patches/` | Local patches to nanobot source, applied by `update.sh` |
 | `~/.local/share/nanobot/backups/` | Config/workspace backups made by `update.sh` (private, keeps last 5) |
 | `~/.local/share/nanobot/update.log` | Log of update runs |
 | `~/.nanobot/config.json` | Config. Contains the Anthropic API key and WebUI password. Mode 600. |
@@ -56,8 +56,8 @@ The WebUI listens on localhost only, so it is not reachable from Wi-Fi or mobile
 ## Update
 
 ```
-$SVDIR/.bootstrap/nanobot/update.sh            # latest release
-$SVDIR/.bootstrap/nanobot/update.sh 0.4.1      # pin a version, also the way to roll back by hand
+$SVDIR/nanobot/update.sh            # latest release
+$SVDIR/nanobot/update.sh 0.4.1      # pin a version, also the way to roll back by hand
 ```
 
 It will:
@@ -99,10 +99,10 @@ Add new patches as functions in `update.sh` and call them from `apply_patches`.
 ## Rebuild from scratch
 
 ```
-$SVDIR/.bootstrap/nanobot/install.sh             # venv from requirements.lock + patches (slow: compiles)
+$SVDIR/nanobot/install.sh             # venv from requirements.lock + patches (slow: compiles)
 $PREFIX/opt/nanobot/venv/bin/nanobot onboard     # only if ~/.nanobot does not exist
 sv restart nanobot
 ```
 
 After an update, refresh the lock so a rebuild gets the same versions:
-`$PREFIX/opt/nanobot/venv/bin/pip freeze --local > $SVDIR/.bootstrap/nanobot/requirements.lock`
+`$PREFIX/opt/nanobot/venv/bin/pip freeze --local > $SVDIR/nanobot/requirements.lock`

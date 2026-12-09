@@ -37,21 +37,28 @@ version() { "$PIP" show nanobot-ai 2>/dev/null | sed -n 's/^Version: //p'; }
 # Each patch checks whether it is needed and fixes it if so. Add new ones here
 # and call them from apply_patches.
 
-# watchfiles ships a prebuilt Android wheel whose extension is not linked to
-# libpython, so `import watchfiles` fails with "cannot locate symbol
-# PyExc_RuntimeError" and the gateway/WebUI cannot start. Rebuild it from
-# source, linked against libpython. --no-cache-dir is required: pip otherwise
-# reuses the cached bad wheel.
-patch_watchfiles() {
-  if "$PY" -c 'import watchfiles' 2>/dev/null; then
+# Some prebuilt Android wheels have extensions that are not linked to
+# libpython, so importing them fails with "cannot locate symbol Py..." and the
+# gateway/WebUI cannot start. Rebuild the installed version from source, linked
+# against libpython. --no-cache-dir is required: pip otherwise reuses the cached
+# bad wheel.
+#   watchfiles: always ships such a wheel.
+#   cryptography: normally Termux's python-cryptography (system site-packages),
+#     but when that version breaks a pin (pyOpenSSL caps it), pip installs the
+#     Android wheel into the venv.
+rebuild_against_libpython() {
+  local dist=$1 module=$2 ver pyver
+  if "$PY" -c "import $module" 2>/dev/null; then
     return 0
   fi
-  say "patch: rebuilding watchfiles against libpython"
+  ver=$("$PIP" show "$dist" 2>/dev/null | sed -n 's/^Version: //p')
+  [ -n "$ver" ] || return 0
+  say "patch: rebuilding $dist $ver against libpython"
   pyver=$("$PY" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
   RUSTFLAGS="-C link-arg=-L$PREFIX/lib -C link-arg=-lpython$pyver" \
     "$PIP" install --force-reinstall --no-deps --no-cache-dir \
-    --no-binary watchfiles watchfiles
-  "$PY" -c 'import watchfiles' || { echo "watchfiles still fails to import" >&2; return 1; }
+    --no-binary "$dist" "$dist==$ver"
+  "$PY" -c "import $module" || { echo "$dist still fails to import" >&2; return 1; }
 }
 
 # nanobot only runs tools.exec.denyPatterns when restrictToWorkspace is on.
@@ -76,7 +83,8 @@ patch_anthropic_thinking() {
 }
 
 apply_patches() {
-  patch_watchfiles
+  rebuild_against_libpython watchfiles watchfiles
+  rebuild_against_libpython cryptography cryptography.hazmat.bindings._rust
   patch_exec_guard
   patch_anthropic_thinking
 }

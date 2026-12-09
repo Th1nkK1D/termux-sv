@@ -50,8 +50,10 @@ $SVDIR/bifrost/build.sh --pull   # git pull --ff-only first (clones if missing)
 DEST=/tmp/x $SVDIR/bifrost/build.sh   # test build, live binary untouched
 ```
 
-Takes about 20 s with a warm Go cache. The binary is replaced atomically, so it is safe
-while Bifrost is running, but run `sv restart bifrost` to use the new build.
+Takes about 20 s with a warm Go cache; after a Go upgrade the cache is cold and it takes about
+10 minutes. The binary is replaced atomically, so it is safe while Bifrost is running, but run
+`sv restart bifrost` to use the new build. `sv restart` may print `timeout: ... got TERM` because
+Bifrost takes longer than 7 s to stop; it still restarts (check the pid and uptime changed).
 
 Requires `pkg install golang clang nodejs`. Upstream needs Go 1.27+.
 

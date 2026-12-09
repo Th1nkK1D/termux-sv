@@ -75,6 +75,11 @@ git -C $SVDIR status    # an unexpected "?? <svc>/down" means the service was st
 sv-enable <svc>         # removes down and starts it
 ```
 
+The `cloudflared` package also deletes its whole folder on upgrade (the tracked `README.md` and the
+customized `run` included) and unpacks stock files; restore them with `git restore` before
+`sv-enable` (see [cloudflared](cloudflared/README.md#update)). openssh only overwrites its stock
+`run` files, which match the tracked ones.
+
 ## Updating everything
 
 The `update-services` skill (`.claude/skills/update-services/`) has an agent upgrade the packages

@@ -38,13 +38,14 @@ top-level files are never started as services. Use `sv status */` (not `*`) to l
 | [peerpocket](peerpocket/) | `$PREFIX/opt/peerpocket/server.js` | 3000 | rsync the bundle from the build machine | `~/.local/share/peerpocket/usage.db` |
 | [sshd](sshd/) | `sshd` (pkg) | 8022 | `pkg install openssh` | `~/.ssh/`, `$PREFIX/etc/ssh/ssh_host_*` |
 | [ssh-agent](ssh-agent/) | `ssh-agent` (pkg), down by default | | `pkg install openssh` | |
+| [wakapi](wakapi/) | `$PREFIX/opt/wakapi/wakapi` | 127.0.0.1:3333 | `wakapi/install.sh` | `~/.config/wakapi/env`, `~/.local/share/wakapi/wakapi_db.db` |
 
 `~/.cloudflared` and `~/.nanobot` are the programs' own default locations, so they stay there.
 
 ## Network access
 
 - **Public internet:** goatcounter and peerpocket, through the cloudflared tunnel.
-- **Tailnet only:** bifrost, nanobot WebUI and Emby (an Android app, not a Termux service) at `https://<name>.ts.<domain>`, through Caddy ([details](caddy/)). bifrost and nanobot listen on localhost only.
+- **Tailnet only:** bifrost, nanobot WebUI, wakapi and Emby (an Android app, not a Termux service) at `https://<name>.ts.<domain>`, through Caddy ([details](caddy/)). bifrost, nanobot and wakapi listen on localhost only.
 - **All networks:** sshd 8022 (key login only; kept open as the way back in if Tailscale breaks).
 - **Over SSH:** kerod, for Kero on other machines (`kero __bridge` through sshd).
 
@@ -58,7 +59,7 @@ git checkout -f -t origin/main         # $SVDIR is not empty, so clone would ref
 ./install.sh                           # packages + builds; see its header
 # restore secrets and data (table above). Tailscale: log the phone in with the Android app; if its
 # Tailscale address changed, set the old one back in the admin console or update the *.ts DNS record.
-sv restart bifrost caddy goatcounter kerod nanobot peerpocket cloudflared
+sv restart bifrost caddy goatcounter kerod nanobot peerpocket wakapi cloudflared
 sv status */
 ```
 

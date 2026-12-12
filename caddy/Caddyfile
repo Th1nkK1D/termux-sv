@@ -22,6 +22,11 @@
 		reverse_proxy 127.0.0.1:8765
 	}
 
+	@wakapi host wakapi.ts.th1nkk1d.xyz
+	handle @wakapi {
+		reverse_proxy 127.0.0.1:3333
+	}
+
 	# Emby runs as an Android app, not a Termux service
 	@emby host emby.ts.th1nkk1d.xyz
 	handle @emby {

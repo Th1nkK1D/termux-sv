@@ -8,6 +8,7 @@ localhost only. Not reachable from Wi-Fi or mobile networks.
 |---|---|
 | `https://bifrost.ts.<domain>` | `127.0.0.1:8080` |
 | `https://nanobot.ts.<domain>` | `127.0.0.1:8765` |
+| `https://wakapi.ts.<domain>` | `127.0.0.1:3333` |
 | `https://emby.ts.<domain>` | `127.0.0.1:8096` (Emby app) |
 
 ## How it fits together

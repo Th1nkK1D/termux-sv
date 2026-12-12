@@ -1,0 +1,23 @@
+#!/data/data/com.termux/files/usr/bin/sh
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+CONF="$HOME/.config/wakapi/env"
+DATA="$HOME/.local/share/wakapi"
+if [ ! -r "$CONF" ]; then
+  echo "missing $CONF; see wakapi/README.md"
+  sleep 30
+  exit 1
+fi
+mkdir -p "$DATA"
+cd "$DATA" || exit 1
+set -a
+. "$CONF"
+set +a
+export ENVIRONMENT=production \
+  WAKAPI_LISTEN_IPV4=127.0.0.1 \
+  WAKAPI_LISTEN_IPV6=- \
+  WAKAPI_PORT=3333 \
+  WAKAPI_DB_NAME="$DATA/wakapi_db.db" \
+  WAKAPI_INSECURE_COOKIES=false \
+  WAKAPI_ALLOW_SIGNUP=false \
+  WAKAPI_HEARTBEAT_MAX_AGE=720h
+exec "$PREFIX/opt/wakapi/wakapi" 2>&1

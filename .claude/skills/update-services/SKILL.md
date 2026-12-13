@@ -11,7 +11,8 @@ each service's `<svc>/README.md`, never here. Read them; do not rely on memory.
 `$SVDIR` is this directory. Rules that always apply:
 
 - Never print secrets (`~/.config/*`, `~/.nanobot/config.json`, tokens, `setup_token`).
-- Don't commit or push. Leave README edits uncommitted for the user.
+- Don't push, and don't commit on your own: leave version bumps and README edits uncommitted until
+  the user says yes to the question in step 7.
 - One service at a time. Don't start the next until the previous is verified or rolled back.
 - If an action would cut the connection you are working over (restarting sshd, the tunnel or
   Tailscale-facing proxy while connected through it), validate its config first, do it last, and
@@ -60,7 +61,10 @@ For each service, in the order that makes dependencies work (proxies and tunnels
 2. Restart it with `sv restart <svc>`. Services that take a while to open their port are noted in
    their README; wait for that, don't assume failure.
 3. Verify it (section 5) before moving on.
-4. If it fails and the README has a rollback, use it, re-verify, report, and carry on with the rest.
+4. Once it is verified, bump the pinned version in the repo to the one now running (the default in
+   its `install.sh`/`build.sh`, or its lock file) so a rebuild reproduces it. Don't bump a pin for a
+   service that was rolled back or not verified.
+5. If it fails and the README has a rollback, use it, re-verify, report, and carry on with the rest.
 
 Skip, and report as skipped, anything that needs another machine or the user (for example a
 bundle built elsewhere and copied over) or has no update path. Never improvise a destructive
@@ -95,3 +99,8 @@ Fix gaps where they are found:
 Short table per service: previous version → new version (if known), updated / skipped / rolled
 back, verified or not. List anything left for the user (skipped services, README edits to commit,
 services still down). State plainly what was not verified.
+
+Finish by asking the user whether to commit the bumped pinned versions and README edits (name the
+files). Only on a yes, put every bumped service in the same single conventional one-line commit
+(for example `chore: bump liwan to 1.10.0 and wakapi to 2.20.0`, or `chore: bump service versions`
+when the list is long); never push.

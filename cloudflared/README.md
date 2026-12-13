@@ -1,6 +1,6 @@
 # cloudflared
 
-Cloudflare tunnel that exposes goatcounter and peerpocket to the internet. Runs the `cloudflared`
+Cloudflare tunnel that exposes liwan and peerpocket to the internet. Runs the `cloudflared`
 package; the token is in `~/.cloudflared/token`. The only tracked files here are the service
 definitions.
 

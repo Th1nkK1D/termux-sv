@@ -32,8 +32,8 @@ top-level files are never started as services. Use `sv status */` (not `*`) to l
 | [bifrost](bifrost/) | `$PREFIX/opt/bifrost/bifrost-http` | 127.0.0.1:8080 | `bifrost/build.sh` (from `~/repositories/bifrost`) | `~/.config/bifrost/setup_token`, `~/.local/share/bifrost/` |
 | [caddy](caddy/) | `$PREFIX/opt/caddy/caddy` | Tailscale IP :443 | `caddy/build.sh` | `~/.config/caddy/cloudflare_token` (certs re-issue by themselves) |
 | [cloudflared](cloudflared/) | `cloudflared` (pkg) | | `pkg install cloudflared` | `~/.cloudflared/token` |
-| [goatcounter](goatcounter/) | `$PREFIX/opt/goatcounter/goatcounter` | 127.0.0.1:8088 | `goatcounter/install.sh` | `~/.local/share/goatcounter/db.sqlite3` |
 | [kerod](kerod/) | `$PREFIX/opt/kero/kero` | none (SSH bridge) | `kerod/build.sh` (from `~/repositories/kero`) | `~/.config/kero/` (sessions; optional) |
+| [liwan](liwan/) | `$PREFIX/opt/liwan/liwan` | 127.0.0.1:8088 | `liwan/install.sh` | `~/.local/share/liwan/data/` |
 | [nanobot](nanobot/) | `$PREFIX/opt/nanobot/venv` | 127.0.0.1:8765, :18790 | `nanobot/install.sh` | `~/.nanobot/` (config with API key, workspace) |
 | [peerpocket](peerpocket/) | `$PREFIX/opt/peerpocket/server.js` | 3000 | rsync the bundle from the build machine | `~/.local/share/peerpocket/usage.db` |
 | [sshd](sshd/) | `sshd` (pkg) | 8022 | `pkg install openssh` | `~/.ssh/`, `$PREFIX/etc/ssh/ssh_host_*` |
@@ -44,7 +44,7 @@ top-level files are never started as services. Use `sv status */` (not `*`) to l
 
 ## Network access
 
-- **Public internet:** goatcounter and peerpocket, through the cloudflared tunnel.
+- **Public internet:** liwan and peerpocket, through the cloudflared tunnel.
 - **Tailnet only:** bifrost, nanobot WebUI, wakapi and Emby (an Android app, not a Termux service) at `https://<name>.ts.<domain>`, through Caddy ([details](caddy/)). bifrost, nanobot and wakapi listen on localhost only.
 - **All networks:** sshd 8022 (key login only; kept open as the way back in if Tailscale breaks).
 - **Over SSH:** kerod, for Kero on other machines (`kero __bridge` through sshd).
@@ -59,7 +59,7 @@ git checkout -f -t origin/main         # $SVDIR is not empty, so clone would ref
 ./install.sh                           # packages + builds; see its header
 # restore secrets and data (table above). Tailscale: log the phone in with the Android app; if its
 # Tailscale address changed, set the old one back in the admin console or update the *.ts DNS record.
-sv restart bifrost caddy goatcounter kerod nanobot peerpocket wakapi cloudflared
+sv restart bifrost caddy kerod liwan nanobot peerpocket wakapi cloudflared
 sv status */
 ```
 

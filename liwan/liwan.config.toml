@@ -1,0 +1,11 @@
+base_url = "https://analytics.th1nkk1d.xyz"
+listen = "127.0.0.1:8088"
+data_dir = "./data"
+trusted_headers = ["cloudflare"]
+
+[geoip]
+headers = "cloudflare"
+
+[duckdb]
+threads = 2
+memory_limit = "512MB"

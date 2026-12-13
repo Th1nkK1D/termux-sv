@@ -1,0 +1,10 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Behind the cloudflared tunnel, so plain HTTP on loopback only.
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+DATA="$HOME/.local/share/liwan"
+CONF="${SVDIR:-$PREFIX/var/service}/liwan/liwan.config.toml"
+mkdir -p "$DATA"
+cd "$DATA" || exit 1
+# The static musl binary does not know where Termux keeps its CA bundle; without it, it exits at start.
+export SSL_CERT_FILE="$PREFIX/etc/tls/cert.pem"
+exec "$PREFIX/opt/liwan/liwan" --config "$CONF" 2>&1

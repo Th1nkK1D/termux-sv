@@ -6,7 +6,7 @@
 # Restart afterwards: sv restart wakapi
 set -eu
 PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
-VERSION=${1:-2.19.0}
+VERSION=${1:-2.19.1}
 DEST=${DEST:-$PREFIX/opt/wakapi/wakapi}
 
 dpkg -s golang >/dev/null 2>&1 || pkg install -y golang
